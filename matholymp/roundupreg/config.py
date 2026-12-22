@@ -44,17 +44,17 @@ __all__ = ['get_config_var', 'get_config_var_bool', 'get_config_var_int',
            'get_consent_forms_date_str', 'get_consent_forms_date',
            'have_id_scans',
            'have_consent_forms', 'have_consent_ui', 'have_passport_numbers',
-           'have_nationality', 'require_diet', 'require_dob',
-           'get_num_problems', 'get_problem_numbers', 'get_score_props',
-           'get_num_exams', 'get_exam_numbers', 'get_script_scan_props_desc',
-           'get_script_scan_props_code', 'get_script_scan_props',
-           'get_marks_per_problem', 'get_num_contestants_per_team',
-           'get_num_languages', 'get_language_numbers',
-           'get_num_future_contacts', 'get_future_contact_numbers',
-           'get_earliest_date_of_birth', 'get_sanity_date_of_birth',
-           'get_earliest_date_of_birth_contestant', 'get_age_day_date',
-           'get_arrdep_bounds', 'get_short_name', 'get_year',
-           'get_short_name_year', 'get_staff_country_name',
+           'have_nationality', 'have_visa_needed', 'require_diet',
+           'require_dob', 'get_num_problems', 'get_problem_numbers',
+           'get_score_props', 'get_num_exams', 'get_exam_numbers',
+           'get_script_scan_props_desc', 'get_script_scan_props_code',
+           'get_script_scan_props', 'get_marks_per_problem',
+           'get_num_contestants_per_team', 'get_num_languages',
+           'get_language_numbers', 'get_num_future_contacts',
+           'get_future_contact_numbers', 'get_earliest_date_of_birth',
+           'get_sanity_date_of_birth', 'get_earliest_date_of_birth_contestant',
+           'get_age_day_date', 'get_arrdep_bounds', 'get_short_name',
+           'get_year', 'get_short_name_year', 'get_staff_country_name',
            'invitation_letter_register', 'country_invitation_letter_register',
            'badge_use_background', 'honourable_mentions_available',
            'event_type', 'is_virtual_event', 'is_hybrid_event',
@@ -157,6 +157,11 @@ def have_passport_numbers(db):
 def have_nationality(db):
     """Return whether nationalities are collected for this event."""
     return get_config_var_bool(db, 'MATHOLYMP_REQUIRE_NATIONALITY')
+
+
+def have_visa_needed(db):
+    """Return whether visa-needed information is collected for this event."""
+    return get_config_var_bool(db, 'MATHOLYMP_REQUIRE_VISA_NEEDED')
 
 
 def require_diet(db):

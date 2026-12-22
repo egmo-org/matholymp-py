@@ -43,9 +43,9 @@ from matholymp.fileutil import read_text_from_file, file_format_contents, \
     file_extension
 from matholymp.roundupreg.auditorutil import get_new_value, require_value
 from matholymp.roundupreg.config import have_consent_forms, have_id_scans, \
-    have_consent_ui, have_passport_numbers, have_nationality, require_diet, \
-    require_dob, get_score_props, get_script_scan_props, \
-    get_future_contact_numbers, get_marks_per_problem, \
+    have_consent_ui, have_passport_numbers, have_nationality, \
+    have_visa_needed, require_diet, require_dob, get_score_props, \
+    get_script_scan_props, get_future_contact_numbers, get_marks_per_problem, \
     get_num_contestants_per_team, get_earliest_date_of_birth, \
     get_sanity_date_of_birth, get_earliest_date_of_birth_contestant, \
     get_arrdep_bounds, get_short_name_year, get_contestant_genders, \
@@ -592,6 +592,13 @@ def audit_person_fields(db, cl, nodeid, newvalues):
     if have_nationality(db):
         require_value(db, cl, nodeid, newvalues, 'nationality',
                       'No nationality specified', allow_incomplete_remote)
+
+    # If visa-needed information is collected, it is required.
+    if have_visa_needed(db):
+        visa_needed = get_new_value(db, cl, nodeid, newvalues,
+                                    'visa_needed')
+        if visa_needed is None and not allow_incomplete_remote:
+            raise ValueError('No visa-needed information specified')
 
     # Dietary requirements may be required.
     if require_diet(db):

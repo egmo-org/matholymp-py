@@ -56,10 +56,11 @@
 
 from matholymp.roundupreg.config import distinguish_official, \
     have_consent_forms, have_id_scans, have_consent_ui, \
-    have_passport_numbers, have_nationality, get_score_props, \
-    get_script_scan_props, get_language_numbers, get_future_contact_numbers, \
-    invitation_letter_register, country_invitation_letter_register, \
-    is_virtual_event, have_remote_participation, allow_hybrid_countries
+    have_passport_numbers, have_nationality, have_visa_needed, \
+    get_score_props, get_script_scan_props, get_language_numbers, \
+    get_future_contact_numbers, invitation_letter_register, \
+    country_invitation_letter_register, is_virtual_event, \
+    have_remote_participation, allow_hybrid_countries
 from matholymp.roundupreg.rounduputil import person_is_contestant, \
     show_scores, hide_scans_props
 
@@ -193,6 +194,8 @@ def init_schema(env):
         person_extra['passport_number'] = String()
     if have_nationality(db):
         person_extra['nationality'] = String()
+    if have_visa_needed(db):
+        person_extra['visa_needed'] = Boolean()
     if have_passport_numbers(db) and have_nationality(db):
         person_extra['passport_given_name'] = String()
         person_extra['passport_family_name'] = String()
@@ -412,6 +415,8 @@ def init_schema(env):
         person_common_reg_props.append('passport_number')
     if have_nationality(db):
         person_common_reg_props.append('nationality')
+    if have_visa_needed(db):
+        person_common_reg_props.append('visa_needed')
     if have_passport_numbers(db) and have_nationality(db):
         person_common_reg_props.append('passport_given_name')
         person_common_reg_props.append('passport_family_name')

@@ -261,7 +261,9 @@ class CSVDataSource(DataSource):
                                   'total_score': 'Total',
                                   'generic_id': 'Generic Number'}
 
-    _person_event_attr_map_bool_none = {'event_photos_consent':
+    _person_event_attr_map_bool_none = {'visa_needed':
+                                        'Visa Needed',
+                                        'event_photos_consent':
                                         'Event Photos Consent',
                                         'remote_participant':
                                         'Remote Participant',

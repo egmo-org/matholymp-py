@@ -2169,9 +2169,9 @@ class SiteGenerator:
                          'Consent Form URL',
                          'ID Scan URL',
                          'Passport or Identity Card Number', 'Nationality',
-                         'Passport Given Name', 'Passport Family Name',
-                         'Event Photos Consent', 'Remote Participant',
-                         'Basic Data Missing'])
+                         'Visa Needed', 'Passport Given Name',
+                         'Passport Family Name', 'Event Photos Consent',
+                         'Remote Participant', 'Basic Data Missing'])
             cols.extend(['Script Scan P%d URL' % (i + 1)
                          for i in range(num_problems)])
             cols.extend(['Scratch Scan Day %d URL' % (i + 1)
@@ -2285,6 +2285,10 @@ class SiteGenerator:
             csv_out['Passport Given Name'] = p.passport_given_name
             csv_out['Passport Family Name'] = p.passport_family_name
             csv_out['Nationality'] = p.nationality or ''
+            if p.visa_needed is None:
+                csv_out['Visa Needed'] = ''
+            else:
+                csv_out['Visa Needed'] = 'Yes' if p.visa_needed else 'No'
             if p.event_photos_consent is None:
                 csv_out['Event Photos Consent'] = ''
             else:

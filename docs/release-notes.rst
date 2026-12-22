@@ -198,6 +198,11 @@ the registration system is not active.
 * The example :file:`person.item.html` has some additions to clarify
   how to complete some fields.
 
+* The registration system now supports collecting information on
+  whether a participant needs a visa.  The registration system has a
+  new configuration variable ``matholymp_require_visa_needed``.
+  :file:`person.item.html` is changed.
+
 Version 2020.07.0 (22 July 2020)
 --------------------------------
 

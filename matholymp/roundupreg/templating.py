@@ -68,9 +68,9 @@ from matholymp.roundupreg.bulkreg import bulk_csv_delimiter, bulk_csv_data, \
 from matholymp.roundupreg.cache import cached_text
 from matholymp.roundupreg.config import distinguish_official, \
     get_consent_forms_date, have_consent_forms, have_id_scans, \
-    have_consent_ui, have_passport_numbers, have_nationality, require_diet, \
-    require_dob, get_problem_numbers, get_exam_numbers, \
-    get_num_contestants_per_team, get_language_numbers, \
+    have_consent_ui, have_passport_numbers, have_nationality, \
+    have_visa_needed, require_diet, require_dob, get_problem_numbers, \
+    get_exam_numbers, get_num_contestants_per_team, get_language_numbers, \
     get_future_contact_numbers, get_earliest_date_of_birth, \
     get_sanity_date_of_birth, get_arrdep_bounds, is_virtual_event, \
     is_hybrid_event, have_remote_participation
@@ -493,6 +493,8 @@ def required_person_fields(db, person):
                 req.append('passport_number')
             if have_nationality(db):
                 req.append('nationality')
+            # Likewise, visa_needed not listed here as a radio-button
+            # field.
             if require_diet(db):
                 req.append('diet')
     return req
@@ -714,6 +716,7 @@ def register_templating_utils(instance):
     instance.registerUtil('have_consent_ui', have_consent_ui)
     instance.registerUtil('have_passport_numbers', have_passport_numbers)
     instance.registerUtil('have_nationality', have_nationality)
+    instance.registerUtil('have_visa_needed', have_visa_needed)
     instance.registerUtil('require_diet', require_diet)
     instance.registerUtil('require_dob', require_dob)
     instance.registerUtil('get_problem_numbers', get_problem_numbers)

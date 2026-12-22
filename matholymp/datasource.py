@@ -120,7 +120,7 @@ class DataSource:
         script_scan_urls, script_scan_filenames, scratch_scan_urls,
         scratch_scan_filenames, languages, diet, room_type, room_share_with,
         room_number, phone_number, generic_id, gender, date_of_birth,
-        passport_number, nationality, passport_given_name,
+        passport_number, nationality, visa_needed, passport_given_name,
         passport_family_name, tshirt, arrival_place, arrival_date,
         arrival_time, arrival_flight, departure_place, departure_date,
         departure_time, departure_flight, event_photos_consent,

@@ -5231,7 +5231,8 @@ class RegSystemTestCase(unittest.TestCase):
              'Badge Background': 'generic', 'Badge Outer Colour': '7ab558',
              'Badge Inner Colour': 'c9deb0', 'Badge Text Colour': '000000',
              'Consent Form URL': '', 'ID Scan URL': '',
-             'Passport or Identity Card Number': '', 'Nationality': '',
+             'Passport or Identity Card Number': '', 'Visa Needed': '',
+             'Nationality': '',
              'Passport Given Name': 'Given 1',
              'Passport Family Name': 'Family 1', 'Event Photos Consent': '',
              'Remote Participant': 'No', 'Basic Data Missing': 'No',
@@ -5253,7 +5254,8 @@ class RegSystemTestCase(unittest.TestCase):
              'Badge Text Colour': '000000', 'Consent Form URL': '',
              'ID Scan URL': '',
              'Passport or Identity Card Number': '',
-             'Nationality': '', 'Passport Given Name': 'Given 2',
+             'Visa Needed': '', 'Nationality': '',
+             'Passport Given Name': 'Given 2',
              'Passport Family Name': 'Family 2', 'Event Photos Consent': '',
              'Remote Participant': 'No', 'Basic Data Missing': 'No',
              'Script Scan P1 URL': '', 'Script Scan P2 URL': '',
@@ -5273,7 +5275,8 @@ class RegSystemTestCase(unittest.TestCase):
              'Badge Background': 'generic', 'Badge Outer Colour': '2a3e92',
              'Badge Inner Colour': '9c95cc', 'Badge Text Colour': '000000',
              'Consent Form URL': '', 'ID Scan URL': '',
-             'Passport or Identity Card Number': '', 'Nationality': '',
+             'Passport or Identity Card Number': '', 'Visa Needed': '',
+             'Nationality': '',
              'Passport Given Name': 'Given 3',
              'Passport Family Name': 'Family 3', 'Event Photos Consent': '',
              'Remote Participant': 'No', 'Basic Data Missing': 'No',
@@ -5343,7 +5346,8 @@ class RegSystemTestCase(unittest.TestCase):
              'Badge Text Colour': '000000', 'Consent Form URL': '',
              'ID Scan URL': '',
              'Passport or Identity Card Number': '',
-             'Nationality': '', 'Passport Given Name': 'Given 1',
+             'Visa Needed': '', 'Nationality': '',
+             'Passport Given Name': 'Given 1',
              'Passport Family Name': 'Family 1', 'Event Photos Consent': '',
              'Remote Participant': 'No', 'Basic Data Missing': 'No',
              'Script Scan P1 URL': '', 'Script Scan P2 URL': '',
@@ -5408,7 +5412,8 @@ class RegSystemTestCase(unittest.TestCase):
              'Badge Text Colour': '000000', 'Consent Form URL': '',
              'ID Scan URL': '',
              'Passport or Identity Card Number': '',
-             'Nationality': '', 'Passport Given Name': 'Given 1',
+             'Visa Needed': '', 'Nationality': '',
+             'Passport Given Name': 'Given 1',
              'Passport Family Name': 'Family 1', 'Event Photos Consent': '',
              'Remote Participant': 'No', 'Basic Data Missing': 'No',
              'Script Scan P1 URL': '', 'Script Scan P2 URL': '',
@@ -5474,7 +5479,8 @@ class RegSystemTestCase(unittest.TestCase):
              'Badge Text Colour': '000000', 'Consent Form URL': '',
              'ID Scan URL': '',
              'Passport or Identity Card Number': '123456789',
-             'Nationality': '', 'Passport Given Name': 'Given 1',
+             'Visa Needed': '', 'Nationality': '',
+             'Passport Given Name': 'Given 1',
              'Passport Family Name': 'Family 1', 'Event Photos Consent': '',
              'Remote Participant': 'No', 'Basic Data Missing': 'No',
              'Script Scan P1 URL': '', 'Script Scan P2 URL': '',
@@ -5540,13 +5546,90 @@ class RegSystemTestCase(unittest.TestCase):
              'Badge Text Colour': '000000', 'Consent Form URL': '',
              'ID Scan URL': '',
              'Passport or Identity Card Number': '',
-             'Nationality': 'Matholympian', 'Passport Given Name': 'Given 1',
+             'Visa Needed': '', 'Nationality': 'Matholympian',
+             'Passport Given Name': 'Given 1',
              'Passport Family Name': 'Family 1', 'Event Photos Consent': '',
              'Remote Participant': 'No', 'Basic Data Missing': 'No',
              'Script Scan P1 URL': '', 'Script Scan P2 URL': '',
              'Script Scan P3 URL': '', 'Script Scan P4 URL': '',
              'Script Scan P5 URL': '', 'Script Scan P6 URL': '',
              'Scratch Scan Day 1 URL': '', 'Scratch Scan Day 2 URL': ''})
+        anon_csv = session.get_people_csv()
+        admin_csv = admin_session.get_people_csv()
+        reg_csv = reg_session.get_people_csv()
+        self.assertEqual(anon_csv, [expected_cont])
+        self.assertEqual(admin_csv, [expected_cont_admin])
+        self.assertEqual(reg_csv, [expected_cont])
+
+    @_with_config(require_visa_needed='Yes')
+    def test_person_csv_visa_needed(self):
+        """
+        Test CSV file of people, visa-needed information collected.
+        """
+        session = self.get_session()
+        admin_session = self.get_session('admin')
+        admin_session.create('arrival', {'name': 'Example Airport'})
+        admin_session.create_country_generic()
+        reg_session = self.get_session('ABC_reg')
+        anon_csv = session.get_people_csv()
+        admin_csv = admin_session.get_people_csv()
+        reg_csv = reg_session.get_people_csv()
+        self.assertEqual(anon_csv, [])
+        self.assertEqual(admin_csv, [])
+        self.assertEqual(reg_csv, [])
+        admin_session.create_person(
+            'Test First Country', 'Contestant 1',
+            {'arrival_place': 'Example Airport',
+             'arrival_date': '2 April 2015',
+             'arrival_time_hour': '13',
+             'arrival_time_minute': '30',
+             'arrival_flight': 'ABC123',
+             'room_number': '987',
+             'visa_needed': 'yes'})
+        expected_cont = {'XMO Number': '2', 'Country Number': '3',
+                         'Person Number': '1',
+                         'Annual URL': self.instance.url + 'person1',
+                         'Country Name': 'Test First Country',
+                         'Country Code': 'ABC', 'Primary Role': 'Contestant 1',
+                         'Other Roles': '', 'Guide For': '',
+                         'Contestant Code': 'ABC1', 'Contestant Age': '15',
+                         'Given Name': 'Given 1', 'Family Name': 'Family 1',
+                         'P1': '', 'P2': '', 'P3': '', 'P4': '', 'P5': '',
+                         'P6': '', 'Total': '0', 'Award': '',
+                         'Extra Awards': '', 'Photo URL': '',
+                         'Generic Number': ''}
+        expected_cont_admin = expected_cont.copy()
+        expected_cont_admin.update(
+            {'Gender': 'Female', 'Date of Birth': '2000-01-01',
+             'Languages': 'English',
+             'Allergies and Dietary Requirements': '', 'T-Shirt Size': 'S',
+             'Arrival Place': 'Example Airport', 'Arrival Date': '2015-04-02',
+             'Arrival Time': '13:30', 'Arrival Flight': 'ABC123',
+             'Departure Place': '', 'Departure Date': '', 'Departure Time': '',
+             'Departure Flight': '', 'Room Type': 'Shared room',
+             'Share Room With': '', 'Room Number': '987', 'Phone Number': '',
+             'Badge Photo URL': '', 'Badge Background': 'generic',
+             'Badge Outer Colour': '7ab558', 'Badge Inner Colour': 'c9deb0',
+             'Badge Text Colour': '000000', 'Consent Form URL': '',
+             'ID Scan URL': '',
+             'Passport or Identity Card Number': '',
+             'Visa Needed': 'Yes', 'Nationality': '',
+             'Passport Given Name': 'Given 1',
+             'Passport Family Name': 'Family 1', 'Event Photos Consent': '',
+             'Remote Participant': 'No', 'Basic Data Missing': 'No',
+             'Script Scan P1 URL': '', 'Script Scan P2 URL': '',
+             'Script Scan P3 URL': '', 'Script Scan P4 URL': '',
+             'Script Scan P5 URL': '', 'Script Scan P6 URL': '',
+             'Scratch Scan Day 1 URL': '', 'Scratch Scan Day 2 URL': ''})
+        anon_csv = session.get_people_csv()
+        admin_csv = admin_session.get_people_csv()
+        reg_csv = reg_session.get_people_csv()
+        self.assertEqual(anon_csv, [expected_cont])
+        self.assertEqual(admin_csv, [expected_cont_admin])
+        self.assertEqual(reg_csv, [expected_cont])
+        reg_session.edit('person', '1',
+                         {'visa_needed': 'no'})
+        expected_cont_admin.update({'Visa Needed': 'No'})
         anon_csv = session.get_people_csv()
         admin_csv = admin_session.get_people_csv()
         reg_csv = reg_session.get_people_csv()
@@ -5608,7 +5691,8 @@ class RegSystemTestCase(unittest.TestCase):
              'Badge Text Colour': '000000', 'Consent Form URL': '',
              'ID Scan URL': '',
              'Passport or Identity Card Number': '123456789',
-             'Nationality': 'Matholympian', 'Passport Given Name': 'Given 1',
+             'Visa Needed': '', 'Nationality': 'Matholympian',
+             'Passport Given Name': 'Given 1',
              'Passport Family Name': 'Family 1', 'Event Photos Consent': '',
              'Remote Participant': 'No', 'Basic Data Missing': 'No',
              'Script Scan P1 URL': '', 'Script Scan P2 URL': '',
@@ -5676,7 +5760,8 @@ class RegSystemTestCase(unittest.TestCase):
              'Badge Text Colour': '000000', 'Consent Form URL': '',
              'ID Scan URL': '',
              'Passport or Identity Card Number': '123456790',
-             'Nationality': 'Other-olympian', 'Passport Given Name': 'Random',
+             'Visa Needed': '', 'Nationality': 'Other-olympian',
+             'Passport Given Name': 'Random',
              'Passport Family Name': 'Randomer', 'Event Photos Consent': '',
              'Remote Participant': 'No', 'Basic Data Missing': 'No',
              'Script Scan P1 URL': '', 'Script Scan P2 URL': '',
@@ -5745,7 +5830,8 @@ class RegSystemTestCase(unittest.TestCase):
              'Badge Text Colour': '000000', 'Consent Form URL': '',
              'ID Scan URL': '',
              'Passport or Identity Card Number': '',
-             'Nationality': '', 'Passport Given Name': 'Given 1',
+             'Visa Needed': '', 'Nationality': '',
+             'Passport Given Name': 'Given 1',
              'Passport Family Name': 'Family 1',
              'Event Photos Consent': 'Yes', 'Remote Participant': 'No',
              'Basic Data Missing': 'No',
@@ -5816,7 +5902,8 @@ class RegSystemTestCase(unittest.TestCase):
              'Badge Text Colour': '000000', 'Consent Form URL': '',
              'ID Scan URL': '',
              'Passport or Identity Card Number': '',
-             'Nationality': '', 'Passport Given Name': 'Given 2',
+             'Visa Needed': '', 'Nationality': '',
+             'Passport Given Name': 'Given 2',
              'Passport Family Name': 'Family 2', 'Event Photos Consent': 'No',
              'Remote Participant': 'No', 'Basic Data Missing': 'No',
              'Script Scan P1 URL': '', 'Script Scan P2 URL': '',
@@ -5891,7 +5978,8 @@ class RegSystemTestCase(unittest.TestCase):
              'Badge Background': 'generic', 'Badge Outer Colour': '7ab558',
              'Badge Inner Colour': 'c9deb0', 'Badge Text Colour': '000000',
              'Consent Form URL': '', 'ID Scan URL': '',
-             'Passport or Identity Card Number': '', 'Nationality': '',
+             'Passport or Identity Card Number': '', 'Visa Needed': '',
+             'Nationality': '',
              'Passport Given Name': 'Given 1',
              'Passport Family Name': 'Family 1', 'Event Photos Consent': '',
              'Remote Participant': 'No', 'Basic Data Missing': 'No',
@@ -5996,7 +6084,8 @@ class RegSystemTestCase(unittest.TestCase):
              'Badge Text Colour': '000000', 'Consent Form URL': '',
              'ID Scan URL': '',
              'Passport or Identity Card Number': '',
-             'Nationality': '', 'Passport Given Name': 'Given 1',
+             'Visa Needed': '', 'Nationality': '',
+             'Passport Given Name': 'Given 1',
              'Passport Family Name': 'Family 1', 'Event Photos Consent': '',
              'Remote Participant': 'No', 'Basic Data Missing': 'No',
              'Script Scan P1 URL': '', 'Script Scan P2 URL': '',
@@ -6094,7 +6183,8 @@ class RegSystemTestCase(unittest.TestCase):
              'Badge Background': 'generic', 'Badge Outer Colour': '7ab558',
              'Badge Inner Colour': 'c9deb0', 'Badge Text Colour': '000000',
              'Consent Form URL': '', 'ID Scan URL': '',
-             'Passport or Identity Card Number': '', 'Nationality': '',
+             'Passport or Identity Card Number': '', 'Visa Needed': '',
+             'Nationality': '',
              'Passport Given Name': 'Given 1',
              'Passport Family Name': 'Family 1', 'Event Photos Consent': '',
              'Remote Participant': 'Yes', 'Basic Data Missing': 'No',
@@ -6116,7 +6206,8 @@ class RegSystemTestCase(unittest.TestCase):
              'Badge Text Colour': '000000', 'Consent Form URL': '',
              'ID Scan URL': '',
              'Passport or Identity Card Number': '',
-             'Nationality': '', 'Passport Given Name': 'Given 2',
+             'Visa Needed': '', 'Nationality': '',
+             'Passport Given Name': 'Given 2',
              'Passport Family Name': 'Family 2', 'Event Photos Consent': '',
              'Remote Participant': 'Yes', 'Basic Data Missing': 'No',
              'Script Scan P1 URL': '', 'Script Scan P2 URL': '',
@@ -6136,7 +6227,8 @@ class RegSystemTestCase(unittest.TestCase):
              'Badge Background': 'generic', 'Badge Outer Colour': '2a3e92',
              'Badge Inner Colour': '9c95cc', 'Badge Text Colour': '000000',
              'Consent Form URL': '', 'ID Scan URL': '',
-             'Passport or Identity Card Number': '', 'Nationality': '',
+             'Passport or Identity Card Number': '', 'Visa Needed': '',
+             'Nationality': '',
              'Passport Given Name': 'Given 3',
              'Passport Family Name': 'Family 3', 'Event Photos Consent': '',
              'Remote Participant': 'Yes', 'Basic Data Missing': 'No',
@@ -6241,7 +6333,8 @@ class RegSystemTestCase(unittest.TestCase):
              'Badge Background': 'generic', 'Badge Outer Colour': '7ab558',
              'Badge Inner Colour': 'c9deb0', 'Badge Text Colour': '000000',
              'Consent Form URL': '', 'ID Scan URL': '',
-             'Passport or Identity Card Number': '', 'Nationality': '',
+             'Passport or Identity Card Number': '', 'Visa Needed': '',
+             'Nationality': '',
              'Passport Given Name': 'Given 1',
              'Passport Family Name': 'Family 1', 'Event Photos Consent': '',
              'Remote Participant': '', 'Basic Data Missing': 'No',
@@ -6263,7 +6356,8 @@ class RegSystemTestCase(unittest.TestCase):
              'Badge Text Colour': '000000', 'Consent Form URL': '',
              'ID Scan URL': '',
              'Passport or Identity Card Number': '',
-             'Nationality': '', 'Passport Given Name': 'Given 2',
+             'Visa Needed': '', 'Nationality': '',
+             'Passport Given Name': 'Given 2',
              'Passport Family Name': 'Family 2', 'Event Photos Consent': '',
              'Remote Participant': 'Yes', 'Basic Data Missing': 'No',
              'Script Scan P1 URL': '', 'Script Scan P2 URL': '',
@@ -6283,7 +6377,8 @@ class RegSystemTestCase(unittest.TestCase):
              'Badge Background': 'generic', 'Badge Outer Colour': '2a3e92',
              'Badge Inner Colour': '9c95cc', 'Badge Text Colour': '000000',
              'Consent Form URL': '', 'ID Scan URL': '',
-             'Passport or Identity Card Number': '', 'Nationality': '',
+             'Passport or Identity Card Number': '', 'Visa Needed': '',
+             'Nationality': '',
              'Passport Given Name': 'Given 3',
              'Passport Family Name': 'Family 3', 'Event Photos Consent': '',
              'Remote Participant': 'No', 'Basic Data Missing': 'No',
@@ -9887,6 +9982,29 @@ class RegSystemTestCase(unittest.TestCase):
         self.assertEqual(admin_csv, [])
         self.assertEqual(reg_csv, [])
 
+    @_with_config(require_visa_needed='Yes')
+    def test_person_create_audit_errors_missing_visa_needed(self):
+        """
+        Test errors from person creation auditor, missing visa needed
+        information.
+        """
+        session = self.get_session()
+        admin_session = self.get_session('admin')
+        admin_session.create_country_generic()
+        reg_session = self.get_session('ABC_reg')
+        admin_session.create_person('Test First Country', 'Leader',
+                                    error='No visa-needed information '
+                                    'specified')
+        reg_session.create_person('Test First Country', 'Leader',
+                                  error='No visa-needed information '
+                                  'specified')
+        anon_csv = session.get_people_csv()
+        admin_csv = admin_session.get_people_csv()
+        reg_csv = reg_session.get_people_csv()
+        self.assertEqual(anon_csv, [])
+        self.assertEqual(admin_csv, [])
+        self.assertEqual(reg_csv, [])
+
     @_with_config(require_diet='Yes')
     def test_person_create_audit_errors_missing_diet(self):
         """
@@ -11242,6 +11360,54 @@ class RegSystemTestCase(unittest.TestCase):
         self.assertEqual(admin_csv_2, admin_csv)
         self.assertEqual(reg_csv_2, reg_csv)
 
+    @_with_config(require_visa_needed='Yes')
+    def test_person_edit_audit_errors_missing_visa_needed(self):
+        """
+        Test errors from person edit auditor, missing visa-needed information.
+        """
+        session = self.get_session()
+        admin_session = self.get_session('admin')
+        admin_session.create_country_generic()
+        reg_session = self.get_session('ABC_reg')
+        admin_session.create_person('Test First Country', 'Contestant 1',
+                                    {'date_of_birth_year': '2000',
+                                     'date_of_birth_month': 'January',
+                                     'date_of_birth_day': '10',
+                                     'visa_needed': 'yes'})
+        # None of the failed edits should change the data for these people.
+        anon_csv = session.get_people_csv()
+        admin_csv = admin_session.get_people_csv()
+        reg_csv = reg_session.get_people_csv()
+        self.assertEqual(len(anon_csv), 1)
+        self.assertEqual(len(admin_csv), 1)
+        self.assertEqual(len(reg_csv), 1)
+        admin_session.check_open_relative('person1')
+        admin_session.select_main_form()
+        form = admin_session.get_main_form()
+        radio_input = form.find('input', attrs={'id': 'visa_needed_yes'})
+        radio_input.extract()
+        radio_input = form.find('input', attrs={'id': 'visa_needed_no'})
+        radio_input.extract()
+        admin_session.b.new_control('text', 'visa_needed', '')
+        admin_session.check_submit_selected(
+            error='No visa-needed information specified')
+        reg_session.check_open_relative('person1')
+        reg_session.select_main_form()
+        form = reg_session.get_main_form()
+        radio_input = form.find('input', attrs={'id': 'visa_needed_yes'})
+        radio_input.extract()
+        radio_input = form.find('input', attrs={'id': 'visa_needed_no'})
+        radio_input.extract()
+        reg_session.b.new_control('text', 'visa_needed', '')
+        reg_session.check_submit_selected(
+            error='No visa-needed information specified')
+        anon_csv_2 = session.get_people_csv()
+        admin_csv_2 = admin_session.get_people_csv()
+        reg_csv_2 = reg_session.get_people_csv()
+        self.assertEqual(anon_csv_2, anon_csv)
+        self.assertEqual(admin_csv_2, admin_csv)
+        self.assertEqual(reg_csv_2, reg_csv)
+
     @_with_config(require_diet='Yes')
     def test_person_edit_audit_errors_missing_diet(self):
         """
@@ -12527,7 +12693,7 @@ class RegSystemTestCase(unittest.TestCase):
                                              status=403)
 
     @_with_config(require_passport_number='Yes', require_nationality='Yes',
-                  consent_ui='Yes')
+                  require_visa_needed='Yes', consent_ui='Yes')
     def test_person_edit_selfreg(self):
         """
         Test editing people with self-registration accounts.
@@ -12555,12 +12721,14 @@ class RegSystemTestCase(unittest.TestCase):
             'Test First Country', 'Leader',
             {'passport_number': '0',
              'nationality': '0',
+             'visa_needed': 'no',
              'event_photos_consent': 'no',
              'diet_consent': 'no'})
         admin_session.create_person(
             'XMO 2015 Staff', 'Guide',
             {'passport_number': '0',
              'nationality': '0',
+             'visa_needed': 'no',
              'event_photos_consent': 'no',
              'diet_consent': 'no'})
         admin_session.create_user('selfreg_1', 'Test First Country',
@@ -12600,6 +12768,7 @@ class RegSystemTestCase(unittest.TestCase):
                                 'https://www.example.invalid/people/person1/',
                                 'passport_number': '123',
                                 'nationality': 'Matholympian',
+                                'visa_needed': 'yes',
                                 'photo-1@content': photo_filename,
                                 'consent_form-1@content': cf_filename,
                                 'id_scan-1@content': id_filename,
@@ -12636,6 +12805,7 @@ class RegSystemTestCase(unittest.TestCase):
                                 'https://www.example.invalid/people/person9/',
                                 'passport_number': '12345',
                                 'nationality': 'Matholympian also',
+                                'visa_needed': 'yes',
                                 'phone_number': '9876543210',
                                 'photo-1@content': photo2_filename,
                                 'consent_form-1@content': cf2_filename,
@@ -12695,7 +12865,7 @@ class RegSystemTestCase(unittest.TestCase):
              'Consent Form URL': cf_url_csv,
              'ID Scan URL': id_url_csv,
              'Passport or Identity Card Number': '123',
-             'Nationality': 'Matholympian',
+             'Visa Needed': 'Yes', 'Nationality': 'Matholympian',
              'Passport Given Name': 'Passport given',
              'Passport Family Name': 'Passport family',
              'Event Photos Consent': 'Yes', 'Remote Participant': 'No',
@@ -12720,7 +12890,7 @@ class RegSystemTestCase(unittest.TestCase):
              'Consent Form URL': cf2_url_csv,
              'ID Scan URL': id2_url_csv,
              'Passport or Identity Card Number': '12345',
-             'Nationality': 'Matholympian also',
+             'Visa Needed': 'Yes', 'Nationality': 'Matholympian also',
              'Passport Given Name': 'Passport given 2',
              'Passport Family Name': 'Passport family 2',
              'Event Photos Consent': 'Yes', 'Remote Participant': 'No',
@@ -12809,6 +12979,7 @@ class RegSystemTestCase(unittest.TestCase):
             'XMO 2015 Staff', 'Guide',
             {'passport_number': '0',
              'nationality': '0',
+             'visa_needed': 'no',
              'event_photos_consent': 'no',
              'diet_consent': 'no'})
         admin_session.create_user('selfreg_3', 'XMO 2015 Staff',
@@ -12835,7 +13006,8 @@ class RegSystemTestCase(unittest.TestCase):
                                      status=403)
 
     @_with_config(require_passport_number='Yes', require_nationality='Yes',
-                  require_diet='Yes', consent_ui='Yes')
+                  require_visa_needed='Yes', require_diet='Yes',
+                  consent_ui='Yes')
     def test_person_incomplete(self):
         """
         Test people with incomplete registrations.
@@ -12920,7 +13092,8 @@ class RegSystemTestCase(unittest.TestCase):
              'Badge Background': 'generic', 'Badge Outer Colour': '7ab558',
              'Badge Inner Colour': 'c9deb0', 'Badge Text Colour': '000000',
              'Consent Form URL': '', 'ID Scan URL': '',
-             'Passport or Identity Card Number': '', 'Nationality': '',
+             'Passport or Identity Card Number': '', 'Visa Needed': '',
+             'Nationality': '',
              'Passport Given Name': 'Given 1',
              'Passport Family Name': 'Family 1',
              'Event Photos Consent': '', 'Remote Participant': 'No',
@@ -12942,7 +13115,8 @@ class RegSystemTestCase(unittest.TestCase):
              'Badge Background': 'generic', 'Badge Outer Colour': '2a3e92',
              'Badge Inner Colour': '9c95cc', 'Badge Text Colour': '000000',
              'Consent Form URL': '', 'ID Scan URL': '',
-             'Passport or Identity Card Number': '', 'Nationality': '',
+             'Passport or Identity Card Number': '', 'Visa Needed': '',
+             'Nationality': '',
              'Passport Given Name': 'Given 2',
              'Passport Family Name': 'Family 2',
              'Event Photos Consent': '', 'Remote Participant': 'No',
@@ -13030,6 +13204,7 @@ class RegSystemTestCase(unittest.TestCase):
                           'diet': 'Food',
                           'passport_number': '987',
                           'nationality': 'Matholympian',
+                          'visa_needed': 'no',
                           'event_photos_consent': 'no',
                           'diet_consent': 'yes',
                           'photo_consent': 'Yes, for website and name badge'})
@@ -13040,7 +13215,7 @@ class RegSystemTestCase(unittest.TestCase):
              'Allergies and Dietary Requirements': 'Food',
              'T-Shirt Size': 'S', 'Room Type': 'Shared room',
              'Passport or Identity Card Number': '987',
-             'Nationality': 'Matholympian',
+             'Visa Needed': 'No', 'Nationality': 'Matholympian',
              'Event Photos Consent': 'No', 'Remote Participant': 'No',
              'Basic Data Missing': 'No',
              'Script Scan P1 URL': '', 'Script Scan P2 URL': '',
@@ -13057,6 +13232,7 @@ class RegSystemTestCase(unittest.TestCase):
                                 'diet': 'Less food',
                                 'passport_number': '9876',
                                 'nationality': 'Matholympianish',
+                                'visa_needed': 'yes',
                                 'event_photos_consent': 'yes',
                                 'diet_consent': 'yes',
                                 'photo_consent':
@@ -13067,7 +13243,7 @@ class RegSystemTestCase(unittest.TestCase):
              'Allergies and Dietary Requirements': 'Less food',
              'T-Shirt Size': 'M', 'Room Type': 'Shared room',
              'Passport or Identity Card Number': '9876',
-             'Nationality': 'Matholympianish',
+             'Visa Needed': 'Yes', 'Nationality': 'Matholympianish',
              'Event Photos Consent': 'Yes', 'Remote Participant': 'No',
              'Basic Data Missing': 'No',
              'Script Scan P1 URL': '', 'Script Scan P2 URL': '',
@@ -13137,7 +13313,8 @@ class RegSystemTestCase(unittest.TestCase):
                          [expected_cont, expected_staff])
 
     @_with_config(require_diet='Yes', consent_ui='Yes', event_type='virtual',
-                  require_passport_number='Yes', require_nationality='Yes')
+                  require_passport_number='Yes', require_nationality='Yes',
+                  require_visa_needed='Yes')
     def test_person_virtual(self):
         """
         Test person creation and editing for a virtual event.
@@ -13166,6 +13343,8 @@ class RegSystemTestCase(unittest.TestCase):
         self.assertEqual(admin_csv[1]['Passport or Identity Card Number'], '')
         self.assertEqual(admin_csv[0]['Nationality'], '')
         self.assertEqual(admin_csv[1]['Nationality'], '')
+        self.assertEqual(admin_csv[0]['Visa Needed'], '')
+        self.assertEqual(admin_csv[1]['Visa Needed'], '')
         admin_session.edit('person', '1', {'event_photos_consent': 'no'})
         reg_session.edit('person', '2', {'primary_role': 'Contestant 2'})
         anon_csv = session.get_people_csv()
@@ -13184,9 +13363,12 @@ class RegSystemTestCase(unittest.TestCase):
         self.assertEqual(admin_csv[1]['Passport or Identity Card Number'], '')
         self.assertEqual(admin_csv[0]['Nationality'], '')
         self.assertEqual(admin_csv[1]['Nationality'], '')
+        self.assertEqual(admin_csv[0]['Visa Needed'], '')
+        self.assertEqual(admin_csv[1]['Visa Needed'], '')
 
     @_with_config(require_diet='Yes', consent_ui='Yes', event_type='hybrid',
-                  require_passport_number='Yes', require_nationality='Yes')
+                  require_passport_number='Yes', require_nationality='Yes',
+                  require_visa_needed='Yes')
     def test_person_hybrid(self):
         """
         Test person creation and editing for a hybrid event.
@@ -13217,6 +13399,8 @@ class RegSystemTestCase(unittest.TestCase):
         self.assertEqual(admin_csv[1]['Passport or Identity Card Number'], '')
         self.assertEqual(admin_csv[0]['Nationality'], '')
         self.assertEqual(admin_csv[1]['Nationality'], '')
+        self.assertEqual(admin_csv[0]['Visa Needed'], '')
+        self.assertEqual(admin_csv[1]['Visa Needed'], '')
         admin_session.edit('person', '1', {'event_photos_consent': 'no'})
         reg_session.edit('person', '2', {'primary_role': 'Contestant 2'})
         anon_csv = session.get_people_csv()
@@ -13235,19 +13419,32 @@ class RegSystemTestCase(unittest.TestCase):
         self.assertEqual(admin_csv[1]['Passport or Identity Card Number'], '')
         self.assertEqual(admin_csv[0]['Nationality'], '')
         self.assertEqual(admin_csv[1]['Nationality'], '')
+        self.assertEqual(admin_csv[0]['Visa Needed'], '')
+        self.assertEqual(admin_csv[1]['Visa Needed'], '')
         admin_session.create_person('Test First Country', 'Deputy Leader',
                                     {'event_photos_consent': 'yes',
                                      'participation_type': 'Present in person',
                                      'diet': 'None',
                                      'diet_consent': 'yes',
-                                     'passport_number': '123456789'},
+                                     'passport_number': '123456789',
+                                     'visa_needed': 'no'},
                                     error='No nationality specified')
+        admin_session.create_person('Test First Country', 'Deputy Leader',
+                                    {'event_photos_consent': 'yes',
+                                     'participation_type': 'Present in person',
+                                     'diet': 'None',
+                                     'diet_consent': 'yes',
+                                     'passport_number': '123456789',
+                                     'nationality': 'Matholympian'},
+                                    error='No visa-needed information '
+                                    'specified')
         reg_session.create_person('Test First Country', 'Deputy Leader',
                                   {'event_photos_consent': 'yes',
                                    'participation_type': 'Present in person',
                                    'diet': 'None',
                                    'diet_consent': 'yes',
-                                   'nationality': 'Matholympian'},
+                                   'nationality': 'Matholympian',
+                                   'visa_needed': 'no'},
                                   error='No passport or identity card number '
                                   'specified')
         reg_session.create_person('Test First Country', 'Deputy Leader',
@@ -13255,6 +13452,7 @@ class RegSystemTestCase(unittest.TestCase):
                                    'participation_type': 'Present in person',
                                    'diet_consent': 'yes',
                                    'nationality': 'Matholympian',
+                                   'visa_needed': 'no',
                                    'passport_number': '123456789'},
                                   error='Allergies and dietary requirements '
                                   'not specified')
@@ -13263,6 +13461,7 @@ class RegSystemTestCase(unittest.TestCase):
                                    'participation_type': 'Present in person',
                                    'diet': 'Vegan',
                                    'nationality': 'Matholympian',
+                                   'visa_needed': 'no',
                                    'passport_number': '123456789'},
                                   error='No choice of consent for allergies '
                                   'and dietary requirements information '
@@ -14738,7 +14937,8 @@ class RegSystemTestCase(unittest.TestCase):
              'Badge Background': 'generic', 'Badge Outer Colour': 'f78b11',
              'Badge Inner Colour': 'fccc8f', 'Badge Text Colour': '000000',
              'Consent Form URL': '', 'ID Scan URL': '',
-             'Passport or Identity Card Number': '', 'Nationality': '',
+             'Passport or Identity Card Number': '', 'Visa Needed': '',
+             'Nationality': '',
              'Passport Given Name': 'Given One',
              'Passport Family Name': 'Family One',
              'Event Photos Consent': '', 'Remote Participant': 'No',
@@ -14760,7 +14960,8 @@ class RegSystemTestCase(unittest.TestCase):
              'Badge Background': 'generic', 'Badge Outer Colour': '2a3e92',
              'Badge Inner Colour': '9c95cc', 'Badge Text Colour': '000000',
              'Consent Form URL': '', 'ID Scan URL': '',
-             'Passport or Identity Card Number': '', 'Nationality': '',
+             'Passport or Identity Card Number': '', 'Visa Needed': '',
+             'Nationality': '',
              'Passport Given Name': 'Test\u00fd',
              'Passport Family Name': 'Test',
              'Event Photos Consent': '', 'Remote Participant': 'No',
@@ -14816,7 +15017,8 @@ class RegSystemTestCase(unittest.TestCase):
              'Badge Background': 'generic', 'Badge Outer Colour': '2a3e92',
              'Badge Inner Colour': '9c95cc', 'Badge Text Colour': '000000',
              'Consent Form URL': '', 'ID Scan URL': '',
-             'Passport or Identity Card Number': '', 'Nationality': '',
+             'Passport or Identity Card Number': '', 'Visa Needed': '',
+             'Nationality': '',
              'Passport Given Name': 'Test\u00fd',
              'Passport Family Name': 'Doe',
              'Event Photos Consent': '', 'Remote Participant': 'No',
@@ -14874,7 +15076,8 @@ class RegSystemTestCase(unittest.TestCase):
              'Badge Background': 'generic', 'Badge Outer Colour': 'a9a9a9',
              'Badge Inner Colour': 'dcdcdc', 'Badge Text Colour': '000000',
              'Consent Form URL': '', 'ID Scan URL': '',
-             'Passport or Identity Card Number': '', 'Nationality': '',
+             'Passport or Identity Card Number': '', 'Visa Needed': '',
+             'Nationality': '',
              'Passport Given Name': 'Test',
              'Passport Family Name': 'Doe',
              'Event Photos Consent': '', 'Remote Participant': 'No',
@@ -14982,7 +15185,8 @@ class RegSystemTestCase(unittest.TestCase):
              'Badge Background': 'generic', 'Badge Outer Colour': 'f78b11',
              'Badge Inner Colour': 'fccc8f', 'Badge Text Colour': '000000',
              'Consent Form URL': '', 'ID Scan URL': '',
-             'Passport or Identity Card Number': '', 'Nationality': '',
+             'Passport or Identity Card Number': '', 'Visa Needed': '',
+             'Nationality': '',
              'Passport Given Name': 'Given One',
              'Passport Family Name': 'Family One',
              'Event Photos Consent': 'Yes', 'Remote Participant': 'No',
@@ -15004,7 +15208,8 @@ class RegSystemTestCase(unittest.TestCase):
              'Badge Background': 'generic', 'Badge Outer Colour': '231f20',
              'Badge Inner Colour': 'a7a6a6', 'Badge Text Colour': '000000',
              'Consent Form URL': '', 'ID Scan URL': '',
-             'Passport or Identity Card Number': '', 'Nationality': '',
+             'Passport or Identity Card Number': '', 'Visa Needed': '',
+             'Nationality': '',
              'Passport Given Name': 'Given Two',
              'Passport Family Name': 'Family Two',
              'Event Photos Consent': 'Yes', 'Remote Participant': 'No',
@@ -15131,7 +15336,8 @@ class RegSystemTestCase(unittest.TestCase):
              'Badge Background': 'generic', 'Badge Outer Colour': 'f78b11',
              'Badge Inner Colour': 'fccc8f', 'Badge Text Colour': '000000',
              'Consent Form URL': '', 'ID Scan URL': '',
-             'Passport or Identity Card Number': '', 'Nationality': '',
+             'Passport or Identity Card Number': '', 'Visa Needed': '',
+             'Nationality': '',
              'Passport Given Name': 'Given One',
              'Passport Family Name': 'Family One',
              'Event Photos Consent': '', 'Remote Participant': 'No',
@@ -15153,7 +15359,8 @@ class RegSystemTestCase(unittest.TestCase):
              'Badge Background': 'generic', 'Badge Outer Colour': '2a3e92',
              'Badge Inner Colour': '9c95cc', 'Badge Text Colour': '000000',
              'Consent Form URL': '', 'ID Scan URL': '',
-             'Passport or Identity Card Number': '', 'Nationality': '',
+             'Passport or Identity Card Number': '', 'Visa Needed': '',
+             'Nationality': '',
              'Passport Given Name': 'Test\u00fd',
              'Passport Family Name': 'Test',
              'Event Photos Consent': '', 'Remote Participant': 'No',
@@ -15175,7 +15382,8 @@ class RegSystemTestCase(unittest.TestCase):
              'Badge Background': 'generic', 'Badge Outer Colour': '2a3e92',
              'Badge Inner Colour': '9c95cc', 'Badge Text Colour': '000000',
              'Consent Form URL': '', 'ID Scan URL': '',
-             'Passport or Identity Card Number': '', 'Nationality': '',
+             'Passport or Identity Card Number': '', 'Visa Needed': '',
+             'Nationality': '',
              'Passport Given Name': 'Test\u00fd',
              'Passport Family Name': 'Doe',
              'Event Photos Consent': '', 'Remote Participant': 'No',
@@ -15279,7 +15487,8 @@ class RegSystemTestCase(unittest.TestCase):
              'Badge Background': 'generic', 'Badge Outer Colour': 'f78b11',
              'Badge Inner Colour': 'fccc8f', 'Badge Text Colour': '000000',
              'Consent Form URL': '', 'ID Scan URL': '',
-             'Passport or Identity Card Number': '', 'Nationality': '',
+             'Passport or Identity Card Number': '', 'Visa Needed': '',
+             'Nationality': '',
              'Passport Given Name': 'Given One',
              'Passport Family Name': 'Family One',
              'Event Photos Consent': '', 'Remote Participant': 'No',
@@ -15301,7 +15510,8 @@ class RegSystemTestCase(unittest.TestCase):
              'Badge Background': 'generic', 'Badge Outer Colour': '2a3e92',
              'Badge Inner Colour': '9c95cc', 'Badge Text Colour': '000000',
              'Consent Form URL': '', 'ID Scan URL': '',
-             'Passport or Identity Card Number': '', 'Nationality': '',
+             'Passport or Identity Card Number': '', 'Visa Needed': '',
+             'Nationality': '',
              'Passport Given Name': 'Test',
              'Passport Family Name': 'Test',
              'Event Photos Consent': '', 'Remote Participant': 'No',
@@ -15391,7 +15601,8 @@ class RegSystemTestCase(unittest.TestCase):
              'Badge Background': 'generic', 'Badge Outer Colour': 'f78b11',
              'Badge Inner Colour': 'fccc8f', 'Badge Text Colour': '000000',
              'Consent Form URL': '', 'ID Scan URL': '',
-             'Passport or Identity Card Number': '', 'Nationality': '',
+             'Passport or Identity Card Number': '', 'Visa Needed': '',
+             'Nationality': '',
              'Passport Given Name': 'Given One',
              'Passport Family Name': 'Family One',
              'Event Photos Consent': '', 'Remote Participant': 'No',
@@ -15512,7 +15723,8 @@ class RegSystemTestCase(unittest.TestCase):
              'Badge Background': 'generic', 'Badge Outer Colour': 'f78b11',
              'Badge Inner Colour': 'fccc8f', 'Badge Text Colour': '000000',
              'Consent Form URL': '', 'ID Scan URL': '',
-             'Passport or Identity Card Number': '', 'Nationality': '',
+             'Passport or Identity Card Number': '', 'Visa Needed': '',
+             'Nationality': '',
              'Passport Given Name': 'Given One',
              'Passport Family Name': 'Family One',
              'Event Photos Consent': '', 'Remote Participant': 'No',
@@ -15534,7 +15746,8 @@ class RegSystemTestCase(unittest.TestCase):
              'Badge Background': 'generic', 'Badge Outer Colour': '2a3e92',
              'Badge Inner Colour': '9c95cc', 'Badge Text Colour': '000000',
              'Consent Form URL': '', 'ID Scan URL': '',
-             'Passport or Identity Card Number': '', 'Nationality': '',
+             'Passport or Identity Card Number': '', 'Visa Needed': '',
+             'Nationality': '',
              'Passport Given Name': 'Test\u00fd',
              'Passport Family Name': 'Test',
              'Event Photos Consent': '', 'Remote Participant': 'No',

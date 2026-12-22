@@ -178,6 +178,11 @@ please inform the people you register of this information.
   be specified below.</td>
  </tr>
 
+ <tr tal:condition="python:utils.have_visa_needed(db._db)">
+  <td colspan="2">If attending in person, whether a visa is needed must
+  be specified below.</td>
+ </tr>
+
  <tr tal:condition="python:utils.require_diet(db._db)">
   <td colspan="2">If attending in person, allergies and dietary
   requirements information must be specified below.</td>
@@ -199,6 +204,19 @@ please inform the people you register of this information.
      tal:define="name string:nationality; label string:Nationality; value context/nationality; edit_ok edit_ok">
   <th class="required" metal:use-macro="th_label">Nationality</th>
   <td><input name="nationality" metal:use-macro="normal_input"></td>
+ </tr>
+</tal:block>
+
+<tal:block tal:condition="python:utils.have_visa_needed(db._db) and not utils.is_virtual_event(db._db)" tal:define="required python:['visa_needed']">
+ <tr tal:condition="context/is_edit_ok"
+     tal:define="name string:visa_needed; label string:Does this participant need a visa?; value context/visa_needed; edit_ok edit_ok">
+  <th class="required" metal:use-macro="th_label">Does this participant need a visa?</th>
+  <tal:if condition="python:context.id and db._db.person.get(context.id, 'visa_needed') is not None">
+   <td tal:content="structure context/visa_needed/field">visa_needed</td>
+  </tal:if>
+  <tal:if condition="python:not (context.id and db._db.person.get(context.id, 'visa_needed') is not None)">
+   <td><input type="radio" name="visa_needed" value="yes">Yes<input type="radio" name="visa_needed" value="no">No</td>
+  </tal:if>
  </tr>
 </tal:block>
 

@@ -38,11 +38,11 @@ from matholymp.datetimeutil import date_from_ymd_iso, time_from_hhmm_str
 from matholymp.fileutil import comma_split
 from matholymp.roundupreg.config import distinguish_official, \
     have_consent_forms, have_id_scans, have_consent_ui, \
-    have_passport_numbers, have_nationality, get_num_problems, \
-    get_problem_numbers, get_score_props, get_num_exams, get_exam_numbers, \
-    get_marks_per_problem, get_language_numbers, get_future_contact_numbers, \
-    get_short_name, honourable_mentions_available, event_type, \
-    have_remote_participation
+    have_passport_numbers, have_nationality, have_visa_needed, \
+    get_num_problems, get_problem_numbers, get_score_props, get_num_exams, \
+    get_exam_numbers, get_marks_per_problem, get_language_numbers, \
+    get_future_contact_numbers, get_short_name, \
+    honourable_mentions_available, event_type, have_remote_participation
 from matholymp.roundupreg.rounduputil import person_date_of_birth, \
     contestant_age, db_file_url, person_is_remote
 
@@ -333,6 +333,10 @@ class RoundupDataSource(DataSource):
             if not have_nationality(self._db):
                 return None
             return self._db.person.get(person_id, 'nationality') or None
+        elif name == 'visa_needed':
+            if not have_visa_needed(self._db):
+                return None
+            return self._db.person.get(person_id, 'visa_needed')
         elif name == 'passport_given_name':
             if (not have_passport_numbers(self._db)
                 or not have_nationality(self._db)):

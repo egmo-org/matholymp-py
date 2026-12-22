@@ -1671,6 +1671,10 @@ class PersonEvent:
         'nationality',
         """The nationality of this person at this event.""")
 
+    visa_needed = _PersonEventPropertyDS(
+        'visa_needed',
+        """Whether this person needs a visa at this event.""")
+
     passport_given_name = _PersonEventPropertyDS(
         'passport_given_name',
         """
